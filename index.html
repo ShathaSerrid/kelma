@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شنوّة الكلمة؟</title>
+<meta name="claude:search" content="An Arabic word-guessing game in the style of Wordle, in five dialects: Tunisian, Syrian, Palestinian, Egyptian and Kuwaiti. Players guess a 4- or 5-letter word in six tries on an Arabic keyboard; guesses not in the dictionary are refused. One word a day per dialect and length, a countdown to the next, a hint and a copyable result, on a plain white page.">
+<meta name="description" content="لعبة كلمات باللهجات: تونسي، سوري، فلسطيني، مصري وكويتي. كل يوم كلمة جديدة.">
+<meta property="og:title" content="شنوّة الكلمة؟"><meta property="og:description" content="لعبة كلمات باللهجات: تونسي، سوري، فلسطيني، مصري وكويتي.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238ccb9b' d='M0 0h15v15H0z'/%3E%3Cpath fill='%23f3cd73' d='M17 0h15v15H17z'/%3E%3Cpath fill='%239da4a9' d='M0 17h15v15H0z'/%3E%3Cpath fill='%238ccb9b' d='M17 17h15v15H17z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c1c1c;--line:#d5d7d9;--mid:#8a8f93;--ok:#8ccb9b;--near:#f3cd73;--no:#9da4a9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.5 "Noto Naskh Arabic","Geeza Pro",Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;border-radius:4px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #2b6cb0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;--t:clamp(38px,min(15.5vw,7.2dvh),62px)}
+header{width:100%;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;min-height:52px}
+h1{font:700 28px/1.5 "Aref Ruqaa","Noto Naskh Arabic",serif;margin:0}
+nav{width:100%;max-width:520px;display:flex;justify-content:space-between;padding:0 8px}nav div{display:flex}nav #len{border-inline-start:1px solid var(--line);padding-inline-start:4px}
+header button,nav button{height:44px;min-width:40px;padding:0 6px;font-size:15px;color:#5c6165}
+nav button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#help{justify-self:end;font-size:14px}
+.board{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 12px}
+#grid{display:grid;gap:5px}
+.row{display:grid;gap:5px;grid-auto-flow:column}
+.cell{width:var(--t);height:var(--t);border:2px solid var(--line);display:grid;place-items:center;font-size:calc(var(--t)*.54);font-weight:700;line-height:1}
+.cell.on{border-color:var(--mid)}
+.ok{background:var(--ok)!important;border-color:var(--ok)}.near{background:var(--near)!important;border-color:var(--near)}.no{background:var(--no)!important;border-color:var(--no)}
+.flip .cell{animation:f .45s both;animation-delay:calc(var(--i)*.15s)}
+@keyframes f{from{transform:scaleY(0)}}
+.shake{animation:s .3s}@keyframes s{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.under{width:100%;max-width:520px;padding:0 8px 10px}
+.talk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 4px;margin-bottom:4px}
+#msg{flex:1;margin:0;line-height:1.35}
+#hint{height:44px;flex:none;text-decoration:underline;text-underline-offset:4px}
+#kb{direction:ltr;display:grid;gap:7px}
+#kb [hidden]{display:none}#kb div{display:flex;gap:5px}
+#kb button{flex:1;height:clamp(44px,7.6dvh,58px);background:#e6e8ea;font-size:20px;font-weight:700;line-height:1;padding:0}
+#kb .w{flex:1.9;font-size:15px}
+dialog{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:22px;width:min(400px,92vw);max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#ffffffb0}
+dialog h2{font:700 28px/1.5 "Aref Ruqaa","Noto Naskh Arabic",serif;margin:0 0 10px}
+dialog p{margin:0 0 12px}
+.big{font-size:42px;font-weight:700;line-height:1.5;text-align:center}
+.key{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;margin-bottom:14px}
+.key b{height:44px;display:grid;place-items:center;font-size:24px;line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 130px;min-height:46px;background:#dfe2e4;font-weight:700}.acts .main{background:var(--ink);color:#fff}
+</style></head><body><main>
+<header><span></span><h1 id="title">شنوّة الكلمة؟</h1><button id="help"></button></header>
+<nav><div id="dia" role="group" aria-label="اللهجة"></div><div id="len" role="group" aria-label="عدد الحروف"><button id="l4">4</button><button id="l5">5</button></div></nav>
+<div class="board"><div id="grid" role="group" aria-label="المحاولات"></div></div>
+<div class="under"><div class="talk"><p id="msg" aria-live="polite"></p><button id="hint"></button></div><div id="kb"></div></div>
+</main>
+<dialog id="how" aria-labelledby="hh"><h2 id="hh"></h2><p data-t="intro"></p>
+<div class="key"><b class="ok">ب</b><span data-t="ok"></span><b class="near">ر</b><span data-t="near"></span><b class="no">ش</b><span data-t="no"></span></div>
+<p data-t="dict"></p><p data-t="ham"></p><p data-t="every"></p><p style="font-size:13px;color:#5c6165"><span data-t="src"></span> <span dir="ltr">wordfreq (CC BY-SA 4.0), TSAC (LGPL 3)</span></p><div class="acts"><button class="main" data-x data-t="start"></button></div></dialog>
+<dialog id="end" aria-labelledby="eh"><h2 id="eh"></h2><div class="big" id="ew"></div><p id="em" style="margin-top:10px"></p><p id="es"></p><p><span data-t="next"></span> <b id="left" dir="ltr"></b></p><div class="acts"><button class="main" id="copy"></button><button data-x data-t="close"></button></div></dialog>
+<script src="dialects.js"></script>
+<script src="words.js"></script>
+<script>
+{
+const D=DIALECTS,ALL=Object.values(D).flatMap(d=>d.words.map(w=>w[0]));
+const words=typeof DICT==='string'?new Set(DICT.split(/\s+/).concat(ALL)):null;
+const $=i=>document.getElementById(i),K=['ضصثقفغعهخحج','شسيبلاتنمكط','ذدزروةظڨ'],KEY='tn-kelma-1';
+const X=()=>D[S.dia],U=()=>X().ui,gk=()=>S.dia+S.len,by=n=>X().words.filter(w=>[...w[0]].length===n),info=a=>X().words.find(w=>w[0]===a)||[a,'',''];
+const day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+let S={dia:'tn',len:5,games:{},st:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.games){S=o;if(!D[S.dia]){S.dia='tn';S.st={tn:o.st};for(const n of[4,5])if(S.games[n]){S.games['tn'+n]=S.games[n];delete S.games[n]}}}}catch(e){}
+const T=()=>S.st[S.dia]??={p:0,w:0,s:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fresh=()=>{const l=by(S.len);S.games[gk()]={day:day(),ans:l[day()*(l.length%17?17:19)%l.length][0],g:[],cur:'',hint:0};save()};
+const G=()=>S.games[gk()],won=()=>G().g.at(-1)===G().ans,over=()=>won()||G().g.length>5;
+const mark=(g,a)=>{g=[...g];a=[...a];const r=g.map((c,i)=>c===a[i]?'ok':'no'),left=a.filter((c,i)=>r[i]!=='ok');
+ g.forEach((c,i)=>{const j=left.indexOf(c);if(r[i]==='no'&&j>-1){r[i]='near';left.splice(j,1)}});return r};
+const say=t=>{$('msg').textContent=t};
+const name={ok:'صحيح',near:'موجود في بلاصة أخرى',no:'موش موجود'};
+function draw(flip){const g=G(),best={},R={no:1,near:2,ok:3};let h='';
+ for(let r=0;r<6;r++){const w=[...(g.g[r]??(r===g.g.length?g.cur:''))],m=g.g[r]&&mark(g.g[r],g.ans);
+  h+=`<div class="row${flip&&r===g.g.length-1?' flip':''}">`;
+  for(let i=0;i<S.len;i++){const c=w[i]||'';if(m&&(R[m[i]]>(R[best[c]]||0)))best[c]=m[i];
+   h+=`<div class="cell ${m?m[i]:c?'on':''}" style="--i:${i}"${m?` role="img" aria-label="${c} ${name[m[i]]}"`:''}>${c}</div>`}h+='</div>'}
+ $('grid').innerHTML=h;
+ for(const b of $('kb').querySelectorAll('[data-c]'))b.className=best[b.dataset.c]||'';
+ for(const n of[4,5])$('l'+n).setAttribute('aria-pressed',S.len===n);
+ $('hint').textContent=over()?U().res:U().hint}
+$('dia').innerHTML=['tn','sy','ps','eg','kw'].map(k=>`<button data-d="${k}">${D[k].name}</button>`).join('');
+function skin(){for(const e of document.querySelectorAll('[data-t]'))e.textContent=U()[e.dataset.t];$('title').textContent=X().title;$('help').textContent=$('hh').textContent=X().help;
+ for(const b of $('dia').children)b.setAttribute('aria-pressed',b.dataset.d===S.dia);
+ $('kb').querySelector('[data-c="ڨ"]').hidden=S.dia!=='tn'}
+$('dia').onclick=e=>{const d=e.target.dataset.d;if(d){S.dia=d;save();open()}};
+function open(){skin();if(!G()||G().free||G().day!==day())fresh();draw();
+ say(over()?U().over:G().hint?U().topic+info(G().ans)[2]:G().g.length?U().cont:U().daily,over()&&won()?'h':'n')}
+function result(){const g=G(),w=won();$('eh').textContent=w?U().win[g.g.length-1]:U().lose;
+ $('ew').textContent=g.ans;$('em').textContent=info(g.ans)[1];$('es').textContent=U().st(T().w,T().p,T().s);$('copy').textContent=U().copy;if(!$('end').open)$('end').showModal()}
+function press(c){const g=G();if(over()){if(c==='E')result();return}
+ if(c==='D')g.cur=[...g.cur].slice(0,-1).join('');
+ else if(c==='E'){const r=$('grid').children[g.g.length];
+  const bad=[...g.cur].length<S.len?U().short:g.g.includes(g.cur)?U().dup:words&&!words.has(g.cur)?'«'+g.cur+'» '+U().nid:'';
+  if(bad){say(bad);r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');return}
+  g.g.push(g.cur);g.cur='';
+  if(over()){const t=T();t.p++;if(won()){t.w++;t.s++}else t.s=0;save();draw(1);won()?say(U().yay,'h'):say(U().was+g.ans,'s');setTimeout(()=>over()&&result(),1300);return}
+  save();draw(1);const n=mark(g.g.at(-1),g.ans).filter(x=>x!=='no').length;
+  say(g.g.length===5?U().last:n>=S.len-1?U().close2:n>1?U().path:n?U().one:U().none,n?'n':'s');return}
+ else if([...g.cur].length<S.len)g.cur+=c;
+ save();draw()}
+$('kb').innerHTML=K.map((r,i)=>'<div>'+(i===2?'<button class="w" data-a="E" data-t="enter"></button>':'')+[...r].map(c=>`<button data-c="${c}">${c}</button>`).join('')+(i===2?'<button class="w" data-a="D" data-t="del"></button>':'')+'</div>').join('');
+$('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.a||b.dataset.c)});
+const fold={'أ':'ا','إ':'ا','آ':'ا','ى':'ي','ئ':'ي','ؤ':'و','گ':'ڨ','ڤ':'ڨ'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;
+ if(e.key==='Enter'){const b=e.target.closest?.('button');if(b&&!b.dataset.c)return;e.preventDefault();press('E')}
+ else if(e.key==='Backspace')press('D');
+ else{const c=fold[e.key]||e.key;if(c.length===1&&K.join('').includes(c))press(c)}});
+for(const n of[4,5])$('l'+n).onclick=()=>{S.len=n;save();open()};
+$('help').onclick=()=>$('how').showModal();
+$('hint').onclick=()=>{if(over())return result();G().hint=1;save();say(U().topic+info(G().ans)[2])};
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
+$('copy').onclick=async()=>{const g=G(),t=`${X().title} (${X().name}) #${G().day-20817} ${won()?g.g.length:'✗'}/6\n`+g.g.map(x=>'\u200F'+mark(x,g.ans).map(m=>({ok:'🟩',near:'🟨',no:'⬜'})[m]).join('')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent=U().copied}catch(e){$('copy').textContent=U().nocopy}};
+const tick=()=>{if(G().day!==day()){$('end').close();open()}
+ const n=new Date(),t=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));
+ $('left').textContent=[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+window.addEventListener('focus',()=>{tick()});
+open();tick();setInterval(tick,1000);
+}
+</script></body></html>
