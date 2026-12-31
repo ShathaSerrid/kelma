@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>شنوّة الكلمة؟</title>
-<meta name="claude:search" content="An Arabic word-guessing game in the style of Wordle, in five dialects: Tunisian, Syrian, Palestinian, Egyptian and Kuwaiti. Players guess a 4- or 5-letter word in six tries on an Arabic keyboard; guesses not in the dictionary are refused. One word a day per dialect and length, a countdown to the next, a hint and a copyable result, on a plain white page.">
+<meta name="claude:search" content="An Arabic word-guessing game in the style of Wordle, in five dialects: Tunisian, Syrian, Palestinian, Egyptian and Kuwaiti. Players guess a 4- or 5-letter word in six tries on an Arabic keyboard; guesses not in the dictionary are refused. A short three-step tutorial opens on the first visit. One word a day per dialect and length, a countdown to the next, a hint and a copyable result, on a plain white page.">
 <meta name="description" content="لعبة كلمات باللهجات: تونسي، سوري، فلسطيني، مصري وكويتي. كل يوم كلمة جديدة.">
 <meta property="og:title" content="شنوّة الكلمة؟"><meta property="og:description" content="لعبة كلمات باللهجات: تونسي، سوري، فلسطيني، مصري وكويتي.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238ccb9b' d='M0 0h15v15H0z'/%3E%3Cpath fill='%23f3cd73' d='M17 0h15v15H17z'/%3E%3Cpath fill='%239da4a9' d='M0 17h15v15H0z'/%3E%3Cpath fill='%238ccb9b' d='M17 17h15v15H17z'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="font.css">
 <style>
 :root{color-scheme:light;--ink:#1c1c1c;--line:#d5d7d9;--mid:#8a8f93;--ok:#8ccb9b;--near:#f3cd73;--no:#9da4a9}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 KelmaSans,Arial,Helvetica,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;border-radius:4px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #2b6cb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -43,8 +44,10 @@ dialog::backdrop{background:#ffffffb0}
 dialog h2{font-size:24px;line-height:1.3;margin:0 0 10px}
 dialog p{margin:0 0 12px}
 .big{font-size:42px;font-weight:700;line-height:1.5;text-align:center}
-.key{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;margin-bottom:14px}
-.key b{height:44px;display:grid;place-items:center;font-size:24px;line-height:1}
+.fine{font-size:13px;color:#5c6165}
+#pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#pick button{flex:1 1 90px;min-height:46px;box-shadow:inset 0 0 0 1px var(--line)}#pick [aria-pressed=true]{background:var(--ok);box-shadow:none;font-weight:700}
+#ex div{display:flex;gap:4px}#ex b{width:42px;height:42px;border:2px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}#ex p{margin:6px 0 16px}
+#dots{display:flex;gap:7px;justify-content:center;margin:4px 0 14px}#dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}#dots .on{background:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 130px;min-height:46px;background:#dfe2e4;font-weight:700}.acts .main{background:var(--ink);color:#fff}
 </style></head><body><main>
 <header><span></span><h1 id="title">شنوّة الكلمة؟</h1><button id="help"></button></header>
@@ -52,9 +55,12 @@ dialog p{margin:0 0 12px}
 <div class="board"><div id="grid" role="group" aria-label="المحاولات"></div></div>
 <div class="under"><div class="talk"><p id="msg" aria-live="polite"></p><button id="hint"></button></div><div id="kb"></div></div>
 </main>
-<dialog id="how" aria-labelledby="hh"><h2 id="hh"></h2><p data-t="intro"></p>
-<div class="key"><b class="ok">ب</b><span data-t="ok"></span><b class="near">ر</b><span data-t="near"></span><b class="no">ش</b><span data-t="no"></span></div>
-<p data-t="dict"></p><p data-t="ham"></p><p data-t="every"></p><p style="font-size:13px;color:#5c6165"><span data-t="src"></span> <span dir="ltr">wordfreq (CC BY-SA 4.0), TSAC (LGPL 3)</span></p><div class="acts"><button class="main" data-x data-t="start"></button></div></dialog>
+<dialog id="how" aria-labelledby="hh"><h2 id="hh"></h2>
+<section><p data-t="intro"></p><p data-t="pick"></p><div id="pick"></div></section>
+<section hidden><div id="ex"></div></section>
+<section hidden><p data-t="dict"></p><p data-t="every"></p><p data-t="tip"></p><p data-t="ham"></p><p class="fine"><span data-t="src"></span> <span dir="ltr">wordfreq (CC BY-SA 4.0), TSAC (LGPL 3)</span></p></section>
+<div id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="acts"><button class="main" id="fwd"></button><button id="back" data-t="back"></button></div></dialog>
 <dialog id="end" aria-labelledby="eh"><h2 id="eh"></h2><div class="big" id="ew"></div><p id="em" style="margin-top:10px"></p><p id="es"></p><p><span data-t="next"></span> <b id="left" dir="ltr"></b></p><div class="acts"><button class="main" id="copy"></button><button data-x data-t="close"></button></div></dialog>
 <script src="dialects.js"></script>
 <script src="words.js"></script>
@@ -84,11 +90,23 @@ function draw(flip){const g=G(),best={},R={no:1,near:2,ok:3};let h='';
  for(const b of $('kb').querySelectorAll('[data-c]'))b.className=best[b.dataset.c]||'';
  for(const n of[4,5])$('l'+n).setAttribute('aria-pressed',S.len===n);
  $('hint').textContent=over()?U().res:U().hint}
-$('dia').innerHTML=['tn','sy','ps','eg','kw'].map(k=>`<button data-d="${k}">${D[k].name}</button>`).join('');
+$('dia').innerHTML=$('pick').innerHTML=['tn','sy','ps','eg','kw'].map(k=>`<button data-d="${k}">${D[k].name}</button>`).join('');
+// first-visit tutorial: three pages
+let at=0;
+function page(n){at=n;const p=[...$('how').querySelectorAll('section')];p.forEach((e,i)=>e.hidden=i!==n);
+ [...$('dots').children].forEach((e,i)=>e.className=i===n?'on':'');
+ $('fwd').textContent=n===p.length-1?U().start:U().fwd;$('back').hidden=!n;
+ $('ex').innerHTML=['ok','near','no'].map((c,i)=>{const w=[...X().ex[i]],k=[0,2,3][i];
+  return `<div>${w.map((x,j)=>`<b${j===k?` class="${c}"`:''}>${x}</b>`).join('')}</div><p>«${w[k]}»: ${U()[c]}</p>`}).join('')}
+const teach=()=>{page(0);if(!$('how').open)$('how').showModal()};
+$('fwd').onclick=()=>at<2?page(at+1):$('how').close();
+$('back').onclick=()=>page(at-1);
+$('how').addEventListener('close',()=>{S.seen=1;save()});
 function skin(){for(const e of document.querySelectorAll('[data-t]'))e.textContent=U()[e.dataset.t];$('title').textContent=X().title;$('help').textContent=$('hh').textContent=X().help;
- for(const b of $('dia').children)b.setAttribute('aria-pressed',b.dataset.d===S.dia);
+ for(const b of document.querySelectorAll('[data-d]'))b.setAttribute('aria-pressed',b.dataset.d===S.dia);
+ page(at);
  $('kb').querySelector('[data-c="ڨ"]').hidden=S.dia!=='tn'}
-$('dia').onclick=e=>{const d=e.target.dataset.d;if(d){S.dia=d;save();open()}};
+$('dia').onclick=$('pick').onclick=e=>{const d=e.target.dataset.d;if(d){S.dia=d;save();open()}};
 function open(){skin();if(!G()||G().free||G().day!==day())fresh();draw();
  say(over()?U().over:G().hint?U().topic+info(G().ans)[2]:G().g.length?U().cont:U().daily,over()&&won()?'h':'n')}
 function result(){const g=G(),w=won();$('eh').textContent=w?U().win[g.g.length-1]:U().lose;
@@ -112,7 +130,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.query
  else if(e.key==='Backspace')press('D');
  else{const c=fold[e.key]||e.key;if(c.length===1&&K.join('').includes(c))press(c)}});
 for(const n of[4,5])$('l'+n).onclick=()=>{S.len=n;save();open()};
-$('help').onclick=()=>$('how').showModal();
+$('help').onclick=teach;
 $('hint').onclick=()=>{if(over())return result();G().hint=1;save();say(U().topic+info(G().ans)[2])};
 for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
 $('copy').onclick=async()=>{const g=G(),t=`${X().title} (${X().name}) #${G().day-20817} ${won()?g.g.length:'✗'}/6\n`+g.g.map(x=>'\u200F'+mark(x,g.ans).map(m=>({ok:'🟩',near:'🟨',no:'⬜'})[m]).join('')).join('\n');
@@ -121,6 +139,6 @@ const tick=()=>{if(G().day!==day()){$('end').close();open()}
  const n=new Date(),t=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));
  $('left').textContent=[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 window.addEventListener('focus',()=>{tick()});
-open();tick();setInterval(tick,1000);
+open();tick();if(!S.seen)teach();setInterval(tick,1000);
 }
 </script></body></html>
